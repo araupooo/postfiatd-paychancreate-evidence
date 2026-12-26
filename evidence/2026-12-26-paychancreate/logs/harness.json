@@ -1,0 +1,299 @@
+{
+  "cases": [
+    {
+      "case": "format_required_fields_present",
+      "detail": "four type-specific plus common required fields present: format ok",
+      "pass": true
+    },
+    {
+      "case": "format_missing_destination_rejected",
+      "detail": "sfDestination absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_missing_amount_settle_or_pubkey_rejected",
+      "detail": "sfAmount, sfSettleDelay, or sfPublicKey absent: each rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_optional_fields_absent_or_present_ok",
+      "detail": "sfCancelAfter/sfDestinationTag and common optionals absent or all present: format ok either way",
+      "pass": true
+    },
+    {
+      "case": "gate_no_amendment_never_disabled",
+      "detail": "amendment uint256{} maps to no feature: gate passes regardless of enabled state",
+      "pass": true
+    },
+    {
+      "case": "gate_check_extra_features_base_true",
+      "detail": "no checkExtraFeatures override on PayChanCreate: base returns true, no second gate",
+      "pass": true
+    },
+    {
+      "case": "flags_fix1543_zero_and_canonical_pass",
+      "detail": "fix1543 on: flags=0 and tfFullyCanonicalSig pass the tfUniversalMask check",
+      "pass": true
+    },
+    {
+      "case": "flags_fix1543_universal_both_pass_with_batch",
+      "detail": "fix1543 on, featureBatch on: both universal bits pass",
+      "pass": true
+    },
+    {
+      "case": "flags_fix1543_low_bit_invalid",
+      "detail": "fix1543 on: flags=0x00000001, 0x20000000, and 0xFFFFFFFF -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_without_fix1543_any_flags_pass_mask",
+      "detail": "fix1543 off: mask is 0, so low and high non-universal bits pass the mask check",
+      "pass": true
+    },
+    {
+      "case": "flags_without_fix1543_all_bits_pass_with_batch",
+      "detail": "fix1543 off, featureBatch on: flags=0xFFFFFFFF passes",
+      "pass": true
+    },
+    {
+      "case": "flags_inner_batch_without_batch_feature_invalid",
+      "detail": "tfInnerBatchTxn with featureBatch off -> temINVALID_FLAG, with or without fix1543",
+      "pass": true
+    },
+    {
+      "case": "preflight_non_xrp_amount_bad_amount",
+      "detail": "non-native sfAmount -> temBAD_AMOUNT even when positive",
+      "pass": true
+    },
+    {
+      "case": "preflight_zero_amount_bad_amount",
+      "detail": "sfAmount=0 is not above zero -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_negative_amount_bad_amount",
+      "detail": "sfAmount below zero -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_positive_xrp_distinct_dst_valid_key_passes",
+      "detail": "positive native amount, destination differs, valid key: tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "preflight_destination_is_source",
+      "detail": "sfAccount == sfDestination -> temDST_IS_SRC",
+      "pass": true
+    },
+    {
+      "case": "preflight_bad_amount_precedes_destination_is_source",
+      "detail": "zero amount plus destination==source -> temBAD_AMOUNT, second check not reached",
+      "pass": true
+    },
+    {
+      "case": "preflight_destination_is_source_precedes_bad_key",
+      "detail": "destination==source plus invalid key -> temDST_IS_SRC, key check not reached",
+      "pass": true
+    },
+    {
+      "case": "preflight_ed25519_key_passes",
+      "detail": "33-byte key with first byte 0xED is ed25519: passes",
+      "pass": true
+    },
+    {
+      "case": "preflight_secp256k1_key_passes",
+      "detail": "33-byte key with first byte 0x02 or 0x03 is secp256k1: passes",
+      "pass": true
+    },
+    {
+      "case": "preflight_bad_key_malformed",
+      "detail": "32-byte key, 34-byte key, and 33-byte key with first byte 0x04 -> temMALFORMED",
+      "pass": true
+    },
+    {
+      "case": "preclaim_no_account_ter_no_account",
+      "detail": "source account entry absent -> terNO_ACCOUNT",
+      "pass": true
+    },
+    {
+      "case": "preclaim_no_account_precedes_reserve_and_destination",
+      "detail": "absent source plus empty balance plus absent destination -> terNO_ACCOUNT only",
+      "pass": true
+    },
+    {
+      "case": "preclaim_balance_below_reserve_insufficient_reserve",
+      "detail": "balance 1599 below reserve 1600 for owner_count+1 -> tecINSUFFICIENT_RESERVE",
+      "pass": true
+    },
+    {
+      "case": "preclaim_balance_equal_reserve_unfunded",
+      "detail": "balance exactly the reserve 1600 but amount 100 on top -> tecUNFUNDED, not insufficient reserve",
+      "pass": true
+    },
+    {
+      "case": "preclaim_balance_one_below_reserve_plus_amount_unfunded",
+      "detail": "balance 1699, reserve+amount 1700 -> tecUNFUNDED",
+      "pass": true
+    },
+    {
+      "case": "preclaim_balance_equal_reserve_plus_amount_passes",
+      "detail": "balance exactly reserve+amount 1700, destination plain: tesSUCCESS (both bounds are strict below)",
+      "pass": true
+    },
+    {
+      "case": "preclaim_reserve_uses_owner_count_plus_one",
+      "detail": "reserve checked is base+(owner_count+1)*increment: owner_count 0 checks 1200, owner_count 5 checks 2200",
+      "pass": true
+    },
+    {
+      "case": "preclaim_insufficient_reserve_precedes_no_destination",
+      "detail": "below reserve plus absent destination -> tecINSUFFICIENT_RESERVE, destination not read yet",
+      "pass": true
+    },
+    {
+      "case": "preclaim_unfunded_precedes_no_destination",
+      "detail": "unfunded plus absent destination -> tecUNFUNDED",
+      "pass": true
+    },
+    {
+      "case": "preclaim_no_destination_tec_no_dst",
+      "detail": "funded source, destination entry absent -> tecNO_DST",
+      "pass": true
+    },
+    {
+      "case": "preclaim_disallow_incoming_paychan_no_permission",
+      "detail": "featureDisallowIncoming on and destination flag lsfDisallowIncomingPayChan set -> tecNO_PERMISSION",
+      "pass": true
+    },
+    {
+      "case": "preclaim_disallow_incoming_flag_ignored_without_feature",
+      "detail": "same destination flag with featureDisallowIncoming off: tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "preclaim_require_dest_tag_without_tag_needed",
+      "detail": "lsfRequireDestTag set and no sfDestinationTag -> tecDST_TAG_NEEDED",
+      "pass": true
+    },
+    {
+      "case": "preclaim_require_dest_tag_with_tag_passes_and_order",
+      "detail": "tag present passes; disallow-incoming is reported before the missing-tag check when both apply",
+      "pass": true
+    },
+    {
+      "case": "preclaim_disallow_xrp_depends_on_deposit_auth",
+      "detail": "lsfDisallowXRP with featureDepositAuth off -> tecNO_TARGET; with it on, tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "preclaim_pseudo_destination_no_permission_last",
+      "detail": "pseudo-account destination -> tecNO_PERMISSION, and the tag and disallow-XRP checks fire before it",
+      "pass": true
+    },
+    {
+      "case": "apply_no_account_tef_internal",
+      "detail": "account entry absent in doApply -> tefINTERNAL, no effects, no entry",
+      "pass": true
+    },
+    {
+      "case": "apply_expired_cancel_after_tec_expired",
+      "detail": "fixPayChanCancelAfter on, sfCancelAfter 999 before parent close 1000 -> tecEXPIRED",
+      "pass": true
+    },
+    {
+      "case": "apply_cancel_after_equal_close_not_expired",
+      "detail": "sfCancelAfter equal to parent close time: after() is strict, so tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "apply_past_cancel_after_ignored_without_fix",
+      "detail": "past sfCancelAfter with fixPayChanCancelAfter off: tesSUCCESS, value still stored on the entry",
+      "pass": true
+    },
+    {
+      "case": "apply_future_or_absent_cancel_after_passes",
+      "detail": "future sfCancelAfter and absent sfCancelAfter both pass the expiry check",
+      "pass": true
+    },
+    {
+      "case": "apply_expired_precedes_insert",
+      "detail": "expired path inserts nothing and changes neither balance nor owner count",
+      "pass": true
+    },
+    {
+      "case": "apply_success_effects_order",
+      "detail": "insert, owner directory, recipient directory, deduct, owner count +1, update, in that order; tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "apply_entry_fields_amount_and_zero_balance",
+      "detail": "entry stores sfAmount as given, sfBalance zeroed, account, destination, settle delay, public key",
+      "pass": true
+    },
+    {
+      "case": "apply_optional_fields_copied_only_when_present",
+      "detail": "sfCancelAfter/sfSourceTag/sfDestinationTag copied when present, absent from the entry when not",
+      "pass": true
+    },
+    {
+      "case": "apply_sequence_field_only_with_include_keylet_fix",
+      "detail": "sfSequence on the entry equals the seq value only with fixIncludeKeyletFields; absent without it",
+      "pass": true
+    },
+    {
+      "case": "apply_recipient_directory_only_with_fix",
+      "detail": "recipient directory insert and sfDestinationNode only with fixPayChanRecipientOwnerDir",
+      "pass": true
+    },
+    {
+      "case": "apply_owner_dir_full_after_insert_no_deduct",
+      "detail": "owner directory insert fails -> tecDIR_FULL after insert, balance and owner count unchanged",
+      "pass": true
+    },
+    {
+      "case": "apply_recipient_dir_full_after_owner_no_deduct",
+      "detail": "recipient directory insert fails -> tecDIR_FULL after owner insert, no deduction or count change",
+      "pass": true
+    },
+    {
+      "case": "apply_balance_deducted_and_owner_count_plus_one",
+      "detail": "balance falls by exactly sfAmount and owner count rises by exactly one",
+      "pass": true
+    },
+    {
+      "case": "flow_format_rejected_precedes_flags_and_preflight",
+      "detail": "missing sfDestination plus invalid flag plus bad amount: format_rejected, nothing else reached",
+      "pass": true
+    },
+    {
+      "case": "flow_invalid_flag_precedes_own_preflight",
+      "detail": "invalid flag plus zero amount -> temINVALID_FLAG, own preflight not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_own_preflight_precedes_preclaim",
+      "detail": "destination==source plus absent account -> temDST_IS_SRC from preflight, preclaim not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_generic_preclaim_failure_passthrough",
+      "detail": "a generic preclaim failure propagates before the transactor's preclaim and doApply",
+      "pass": true
+    },
+    {
+      "case": "flow_preclaim_unfunded_blocks_insert",
+      "detail": "unfunded source: tecUNFUNDED from preclaim, doApply never inserts",
+      "pass": true
+    },
+    {
+      "case": "flow_full_success_creates_channel_no_destination_credit",
+      "detail": "fully valid transaction: tesSUCCESS with creation effects and no credit, payment, or deletion effect for the destination; key identity is (source, destination, seq value)",
+      "pass": true
+    }
+  ],
+  "digest": "22d587b79cb491fff0fe3845c2c1bd6d1fdf36851df1eb4a42a3542e297900f6",
+  "overall_pass": true,
+  "passed": 58,
+  "pin": "0085a1ff885d6a446369cf73a4430f75af22be55",
+  "total": 58
+}
